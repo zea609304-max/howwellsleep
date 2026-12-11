@@ -1,0 +1,17 @@
+# 二进制文件不要做换行转换
+*.ogg binary
+*.mp3 binary
+*.wav binary
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.jar binary
+*.apk binary
+*.zip binary
+
+# 文本文件统一 LF 入库（Windows 脚本保持 CRLF）
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
