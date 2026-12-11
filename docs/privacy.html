@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>好眠 · 隐私政策</title>
+<style>
+  :root {
+    --ink: #1c1f26;
+    --sub: #5b6472;
+    --line: #e6e8ee;
+    --accent: #3f5e9e;
+    --bg: #fbfbfd;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 32px; }
+  h1 { font-size: 28px; margin: 0 0 10px; letter-spacing: .5px; }
+  .meta { color: var(--sub); font-size: 14px; }
+  .meta span { margin-right: 16px; }
+  .lead {
+    background: #f2f5fb;
+    border-left: 3px solid var(--accent);
+    padding: 16px 18px;
+    border-radius: 4px;
+    margin: 0 0 32px;
+  }
+  h2 { font-size: 19px; margin: 40px 0 12px; }
+  p { margin: 12px 0; }
+  ul { margin: 12px 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { background: #f5f6fa; font-weight: 600; }
+  code { background: #eef0f5; padding: 1px 5px; border-radius: 3px; font-size: 14px; }
+  .quote {
+    border-left: 3px solid #c9d2e6;
+    padding: 8px 0 8px 16px;
+    color: var(--sub);
+    margin: 20px 0;
+  }
+  a { color: var(--accent); }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--sub); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>好眠 · 隐私政策</h1>
+    <div class="meta">
+      <span>最后更新：2026 年 12 月 11 日</span>
+      <span>适用版本：1.2 及以后</span>
+      <span>开发者：zea609304</span>
+    </div>
+  </header>
+
+  <p class="lead">好眠不收集、不上传、不共享你的任何个人信息。它连联网权限都没有申请，装好就能断网用。</p>
+
+  <h2>一、我们不收集什么</h2>
+  <ul>
+    <li>不收集账号信息：没有注册、没有登录，不需要手机号或邮箱。</li>
+    <li>不收集设备信息：不读取 IMEI、MAC、Android ID、广告标识符，不做设备指纹。</li>
+    <li>不收集使用统计：没有埋点、没有崩溃上报、没有第三方 SDK、没有广告组件。</li>
+    <li>不做定位，不读通讯录、短信与相册。</li>
+  </ul>
+
+  <h2>二、你的数据存在哪里</h2>
+  <table>
+    <thead>
+      <tr><th>数据</th><th>存放位置</th><th>是否离开设备</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>参数设置（间隔、轮次、时长、音量等）</td><td>应用私有存储</td><td>否</td></tr>
+      <tr><td>睡眠日志（日期、时长、轮次、备注）</td><td>应用私有存储</td><td>否</td></tr>
+      <tr><td>你导入的自定义音频</td><td>你选择的文件，App 只读取播放，不拷贝、不上传</td><td>否</td></tr>
+      <tr><td>导出的 CSV</td><td>仅在你主动点「导出」时写入 <code>Download/好眠/</code></td><td>否</td></tr>
+    </tbody>
+  </table>
+  <p>卸载 App 会删除其私有存储中的全部数据。</p>
+
+  <h2>三、权限说明</h2>
+  <table>
+    <thead>
+      <tr><th>权限</th><th>用途</th><th>拒绝的后果</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>通知 <code>POST_NOTIFICATIONS</code></td>
+        <td>显示播放控制通知，息屏后能暂停、停止</td>
+        <td>仍可播放，但没有常驻控制，锁屏后操作不便</td>
+      </tr>
+      <tr>
+        <td>前台服务 / 唤醒锁</td>
+        <td>息屏与系统休眠时保持播放不中断</td>
+        <td>息屏后播放可能被系统切断</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>App 未申请 <code>INTERNET</code> 权限，从系统层面就无法联网。可在「设置 → 应用 → 好眠 → 权限」中核对。</p>
+
+  <h2>四、朗读声音与底噪</h2>
+  <p>内置人声由 AI 语音合成生成，底噪由算法合成，均不含真人录音或第三方版权素材。合成在发布前一次性完成，App 运行时不再产生任何网络请求。</p>
+
+  <h2>五、系统备份</h2>
+  <p>Android 自带的备份功能（<code>allowBackup</code>）可能把 App 的参数与日志随系统备份保存到你自己的云备份账户中。这一步完全由系统与你账户的设置控制，好眠不参与，也无法读取该备份。</p>
+
+  <h2>六、儿童</h2>
+  <p>本 App 不面向 14 岁以下儿童，也不会收集儿童信息，事实上不收集任何人的信息。</p>
+
+  <h2>七、健康声明</h2>
+  <p class="quote">好眠是养生辅助练习工具，不是医疗器械，也不是医疗手段，不能替代药物治疗失眠。严重失眠、长期失眠请就医。</p>
+
+  <h2>八、政策变更</h2>
+  <p>若未来版本新增涉及数据处理的功能（例如云同步），会先更新本页并列出变更内容，再随版本发布。</p>
+
+  <h2>九、联系我们</h2>
+  <p>邮箱：<a href="mailto:zea609304@gmail.com">zea609304@gmail.com</a><br>
+  项目仓库：<a href="https://github.com/zea609304-max/howwellsleep">github.com/zea609304-max/howwellsleep</a></p>
+
+  <footer>好眠 HowWellSleep · 完全离线的助眠引导练习 App · MIT 开源</footer>
+</div>
+</body>
+</html>

@@ -11,10 +11,11 @@
 
 [![latest release](https://img.shields.io/github/v/release/zea609304-max/howwellsleep?label=最新版本)](https://github.com/zea609304-max/howwellsleep/releases/latest)
 
-- 文件：`howwellsleep-v1.1.apk`（安装后应用名「好眠」），约 35 MB，Android 12（API 31）及以上
-- debug 签名，安装时如提示“来源未知/风险应用”，选择仍要安装即可
+- 文件：`howwellsleep-v1.2-release.apk`（安装后应用名「好眠」），约 8.8 MB，Android 12（API 31）及以上
+- 正式签名（release keystore），可从旧版覆盖升级；若从 v1.1 的 debug 包升级提示签名不一致，先卸载旧版再装
 - 首次启动会给一次通知权限，用于息屏后继续播放；不给也能用，只是没有常驻播放控制
 - 不申请网络权限，装好即可脱离网络使用
+- 隐私政策：[docs/privacy.html](docs/privacy.html)（[网页版](https://zea609304-max.github.io/howwellsleep/privacy.html)）
 
 想自己编译：见下方[构建](#构建)。
 
