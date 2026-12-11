@@ -5,6 +5,19 @@
 
 > 音频素材由 AI 合成，仅用于个人放松练习；若身体不适请停止使用。
 
+## 下载安装
+
+**[→ 下载最新安装包（Releases）](https://github.com/zea609304-max/howwellsleep/releases/latest)**
+
+[![latest release](https://img.shields.io/github/v/release/zea609304-max/howwellsleep?label=最新版本)](https://github.com/zea609304-max/howwellsleep/releases/latest)
+
+- 文件：`好眠-v1.1.apk`，约 35 MB，Android 12（API 31）及以上
+- debug 签名，安装时如提示“来源未知/风险应用”，选择仍要安装即可
+- 首次启动会给一次通知权限，用于息屏后继续播放；不给也能用，只是没有常驻播放控制
+- 不申请网络权限，装好即可脱离网络使用
+
+想自己编译：见下方[构建](#构建)。
+
 ## 适用人群与依据
 
 这套练习本质上是“身体扫描式正念冥想 + 腹式吐纳 + 微弱肌肉放松”的睡前整合方案，属于失眠的**辅助心理—行为训练，不能替代药物治疗失眠**。
