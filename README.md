@@ -145,4 +145,7 @@ python assets-src\scripts\make_noise.py        # 4 种底噪合成
 
 ## 许可
 
-个人项目，未附开源许可证。音频素材为 AI 合成，如需商用请自行确认合规性。
+代码以 [MIT License](LICENSE) 开源，可自由使用、修改、分发，保留版权声明即可。
+
+音频素材（`app/src/main/assets/voice`、`noise`，以及 `assets-src/segments` 与脚本）同为 AI 合成/算法生成，
+一并按 MIT 提供；如需商用请自行确认合规性。
