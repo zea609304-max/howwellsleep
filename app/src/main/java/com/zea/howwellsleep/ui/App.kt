@@ -43,12 +43,12 @@ import com.zea.howwellsleep.data.Store
 import com.zea.howwellsleep.player.Engine
 import com.zea.howwellsleep.player.PlaybackService
 
-enum class Screen { HOME, SESSION, PACKS, NOISE, LOGS, TUTORIAL, ABOUT, SETTINGS }
+enum class Screen { HOME, SESSION, PACKS, NOISE, LOGS, TUTORIAL, TEXT, ABOUT, SETTINGS }
 
 @Composable
-fun HowWellApp() {
+fun HowWellApp(initialScreen: Screen = Screen.HOME) {
     val ctx = LocalContext.current
-    var screen by remember { mutableStateOf(Screen.HOME) }
+    var screen by remember { mutableStateOf(initialScreen) }
     var config by remember { mutableStateOf(Store.loadConfig()) }
     var showPreflight by remember { mutableStateOf(false) }
     val state by Engine.state.collectAsState()
@@ -115,7 +115,11 @@ fun HowWellApp() {
             )
 
             Screen.LOGS -> LogScreen(onBack = { screen = Screen.HOME })
-            Screen.TUTORIAL -> TutorialScreen(onBack = { screen = Screen.HOME })
+            Screen.TUTORIAL -> TutorialScreen(
+                onBack = { screen = Screen.HOME },
+                onOpenText = { screen = Screen.TEXT }
+            )
+            Screen.TEXT -> PracticeTextScreen(onBack = { screen = Screen.TUTORIAL })
             Screen.ABOUT -> AboutScreen(onBack = { screen = Screen.HOME })
             Screen.SETTINGS -> SettingsScreen(onBack = { screen = Screen.HOME })
         }

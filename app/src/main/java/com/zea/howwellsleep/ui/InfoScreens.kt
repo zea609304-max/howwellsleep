@@ -14,9 +14,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,13 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.AnnotatedString
 import com.zea.howwellsleep.data.Store
 
 @Composable
-fun TutorialScreen(onBack: () -> Unit) {
+fun TutorialScreen(onBack: () -> Unit, onOpenText: () -> Unit) {
     val ctx = LocalContext.current
     val clip = LocalClipboardManager.current
     var copied by remember { mutableStateOf(false) }
@@ -51,6 +54,20 @@ fun TutorialScreen(onBack: () -> Unit) {
             fontSize = 14.sp,
             lineHeight = 22.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(16.dp))
+
+        OutlinedButton(
+            onClick = onOpenText,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("引导原文 · 可跟读", fontSize = 14.sp)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "第 3 步要贴的全文就在这里，睡前也可以直接照着念，不用听音频。",
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.outline
         )
         Spacer(Modifier.height(20.dp))
 
@@ -222,6 +239,223 @@ private fun InfoLine(k: String, v: String) {
     ) {
         Text(k, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(v, fontSize = 13.sp)
+    }
+}
+
+/** 原文页的行类型 */
+private enum class PKind { TITLE, SUB, META, SECTION, STEP, BULLET, CAPTION, DIVIDER, PARA }
+
+private data class PLine(val kind: PKind, val text: String)
+
+/** 原文里用 ═ ─ 这类字符画分隔线，统一识别出来（忽略空白和 BOM 等不可见字符） */
+private fun isDecoration(s: String): Boolean {
+    val core = s.filterNot { it.isWhitespace() || it == '\uFEFF' || it == '\u200B' }
+    return core.length >= 6 && core.all { it in "═─━=—-—_" }
+}
+
+/**
+ * 把 assets/practice_text.txt 解析成可读的段落。
+ * 原文用装饰线和缩进排版，直接塞进 Text 会很难看，所以按缩进判断层级，
+ * 并把折行（缩进更深的续行）合并回上一条，避免一句话被拆成两段。
+ */
+private fun parsePractice(raw: String): List<PLine> {
+    val out = mutableListOf<PLine>()
+    var baseIndent = -1
+    var lastKind = PKind.PARA
+    val sectionRe = Regex("^[一二三四五六七八九十]+、")
+    val stepRe = Regex("^\\d+\\.\\s*\\S")
+    val markRe = Regex("^[①②③④⑤⑥⑦⑧⑨⑩]")
+
+    for (rawLine in raw.lines()) {
+        val line = rawLine.trimEnd()
+        if (line.isBlank()) continue
+        val trimmed = line.trim()
+        val indent = line.length - line.trimStart().length
+
+        when {
+            isDecoration(trimmed) -> {
+                if (out.lastOrNull()?.kind != PKind.DIVIDER) out += PLine(PKind.DIVIDER, "")
+                baseIndent = -1
+            }
+
+            trimmed == "卧 姿 助 眠 内 观 操" || trimmed == "卧姿助眠内观操" -> {
+                out += PLine(PKind.TITLE, "卧姿助眠内观操")
+                lastKind = PKind.TITLE
+            }
+
+            trimmed.startsWith("——") -> {
+                out += PLine(PKind.SUB, trimmed.removePrefix("——").trim())
+                lastKind = PKind.SUB
+            }
+
+            trimmed.startsWith("【") -> {
+                out += PLine(PKind.META, trimmed)
+                lastKind = PKind.META
+                baseIndent = indent
+            }
+
+            sectionRe.containsMatchIn(trimmed) -> {
+                out += PLine(PKind.SECTION, trimmed)
+                lastKind = PKind.SECTION
+                baseIndent = -1
+            }
+
+            stepRe.containsMatchIn(trimmed) || markRe.containsMatchIn(trimmed) -> {
+                out += PLine(PKind.STEP, trimmed)
+                lastKind = PKind.STEP
+                baseIndent = indent
+            }
+
+            trimmed.startsWith("·") -> {
+                out += PLine(PKind.BULLET, trimmed.removePrefix("·").trim())
+                lastKind = PKind.BULLET
+                if (baseIndent < 0) baseIndent = indent
+            }
+
+            trimmed == "练习步骤与完整引导词" || trimmed == "练习要点提醒" || trimmed.startsWith("附：") -> {
+                out += PLine(PKind.CAPTION, trimmed)
+                lastKind = PKind.CAPTION
+                baseIndent = -1
+            }
+
+            baseIndent >= 0 && indent > baseIndent &&
+                (lastKind == PKind.BULLET || lastKind == PKind.STEP || lastKind == PKind.META) -> {
+                val last = out.last()
+                out[out.lastIndex] = last.copy(text = last.text + trimmed)
+            }
+
+            else -> {
+                out += PLine(PKind.PARA, trimmed)
+                lastKind = PKind.PARA
+                baseIndent = indent
+            }
+        }
+    }
+    return out
+}
+
+@Composable
+fun PracticeTextScreen(onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    val lines = remember {
+        runCatching {
+            ctx.assets.open("practice_text.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
+                .removePrefix("\uFEFF")
+        }.getOrDefault("").let(::parsePractice)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 20.dp)
+    ) {
+        ScreenHeader("引导原文", onBack)
+        Text(
+            "睡前可以直接照着念，不必打开音频。念到哪一段走神了，从上一条接着念就行。",
+            fontSize = 12.sp,
+            lineHeight = 20.sp,
+            color = MaterialTheme.colorScheme.outline
+        )
+        Spacer(Modifier.height(18.dp))
+
+        SelectionContainer {
+            Column {
+                lines.forEachIndexed { idx, line ->
+                    when (line.kind) {
+                        PKind.DIVIDER -> {
+                            if (idx > 0) Spacer(Modifier.height(22.dp))
+                        }
+
+                        PKind.TITLE -> {
+                            Text(
+                                line.text,
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Light,
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(Modifier.height(6.dp))
+                        }
+
+                        PKind.SUB -> {
+                            Text(
+                                line.text,
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(Modifier.height(4.dp))
+                        }
+
+                        PKind.META -> {
+                            Text(
+                                line.text,
+                                fontSize = 13.sp,
+                                lineHeight = 21.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        PKind.CAPTION -> {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                line.text,
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.outline
+                            )
+                            Spacer(Modifier.height(6.dp))
+                        }
+
+                        PKind.SECTION -> {
+                            Spacer(Modifier.height(18.dp))
+                            Text(
+                                line.text,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(Modifier.height(8.dp))
+                        }
+
+                        PKind.STEP -> {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                line.text,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Medium,
+                                lineHeight = 24.sp
+                            )
+                        }
+
+                        PKind.BULLET -> {
+                            Row {
+                                Text("·", fontSize = 15.sp, color = MaterialTheme.colorScheme.outline)
+                                Text(
+                                    line.text,
+                                    fontSize = 15.sp,
+                                    lineHeight = 26.sp,
+                                    modifier = Modifier.padding(start = 8.dp),
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                            }
+                        }
+
+                        PKind.PARA -> {
+                            Text(
+                                line.text,
+                                fontSize = 15.sp,
+                                lineHeight = 26.sp,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(40.dp))
     }
 }
 
