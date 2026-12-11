@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "builtin": true,
+  "audioSpec": {
+    "codec": "opus",
+    "bitrate": "40k",
+    "sampleRate": 24000,
+    "channels": 1,
+    "container": "ogg"
+  },
+  "packs": [
+    {
+      "id": "builtin_female",
+      "name": "女声·温柔",
+      "file": "voice/female_full.ogg",
+      "durationMs": 643028,
+      "isDefault": true,
+      "segments": [
+        {
+          "index": 1,
+          "label": "预备式",
+          "startMs": 3000,
+          "slotMs": 105310
+        },
+        {
+          "index": 2,
+          "label": "头皮面部",
+          "startMs": 108310,
+          "slotMs": 101410
+        },
+        {
+          "index": 3,
+          "label": "颈肩",
+          "startMs": 209720,
+          "slotMs": 54610
+        },
+        {
+          "index": 4,
+          "label": "双臂双手",
+          "startMs": 264330,
+          "slotMs": 67310
+        },
+        {
+          "index": 5,
+          "label": "胸腔背部",
+          "startMs": 331640,
+          "slotMs": 45210
+        },
+        {
+          "index": 6,
+          "label": "腹部骨盆",
+          "startMs": 376850,
+          "slotMs": 58810
+        },
+        {
+          "index": 7,
+          "label": "双腿双脚",
+          "startMs": 435660,
+          "slotMs": 73510
+        },
+        {
+          "index": 8,
+          "label": "全身沉浸",
+          "startMs": 509170,
+          "slotMs": 59710
+        },
+        {
+          "index": 9,
+          "label": "聆听入睡",
+          "startMs": 568880,
+          "slotMs": 74110
+        }
+      ],
+      "bookmarks": [
+        {
+          "positionMs": 3000,
+          "silenceMs": 0,
+          "label": "预备式"
+        },
+        {
+          "positionMs": 108310,
+          "silenceMs": 0,
+          "label": "头皮面部"
+        },
+        {
+          "positionMs": 209720,
+          "silenceMs": 0,
+          "label": "颈肩"
+        },
+        {
+          "positionMs": 264330,
+          "silenceMs": 0,
+          "label": "双臂双手"
+        },
+        {
+          "positionMs": 331640,
+          "silenceMs": 0,
+          "label": "胸腔背部"
+        },
+        {
+          "positionMs": 376850,
+          "silenceMs": 0,
+          "label": "腹部骨盆"
+        },
+        {
+          "positionMs": 435660,
+          "silenceMs": 0,
+          "label": "双腿双脚"
+        },
+        {
+          "positionMs": 509170,
+          "silenceMs": 0,
+          "label": "全身沉浸"
+        },
+        {
+          "positionMs": 568880,
+          "silenceMs": 0,
+          "label": "聆听入睡"
+        }
+      ]
+    },
+    {
+      "id": "builtin_male",
+      "name": "男声·沉稳",
+      "file": "voice/male_full.ogg",
+      "durationMs": 643028,
+      "isDefault": false,
+      "segments": [
+        {
+          "index": 1,
+          "label": "预备式",
+          "startMs": 3000,
+          "slotMs": 105310
+        },
+        {
+          "index": 2,
+          "label": "头皮面部",
+          "startMs": 108310,
+          "slotMs": 101410
+        },
+        {
+          "index": 3,
+          "label": "颈肩",
+          "startMs": 209720,
+          "slotMs": 54610
+        },
+        {
+          "index": 4,
+          "label": "双臂双手",
+          "startMs": 264330,
+          "slotMs": 67310
+        },
+        {
+          "index": 5,
+          "label": "胸腔背部",
+          "startMs": 331640,
+          "slotMs": 45210
+        },
+        {
+          "index": 6,
+          "label": "腹部骨盆",
+          "startMs": 376850,
+          "slotMs": 58810
+        },
+        {
+          "index": 7,
+          "label": "双腿双脚",
+          "startMs": 435660,
+          "slotMs": 73510
+        },
+        {
+          "index": 8,
+          "label": "全身沉浸",
+          "startMs": 509170,
+          "slotMs": 59710
+        },
+        {
+          "index": 9,
+          "label": "聆听入睡",
+          "startMs": 568880,
+          "slotMs": 74110
+        }
+      ],
+      "bookmarks": [
+        {
+          "positionMs": 3000,
+          "silenceMs": 0,
+          "label": "预备式"
+        },
+        {
+          "positionMs": 108310,
+          "silenceMs": 0,
+          "label": "头皮面部"
+        },
+        {
+          "positionMs": 209720,
+          "silenceMs": 0,
+          "label": "颈肩"
+        },
+        {
+          "positionMs": 264330,
+          "silenceMs": 0,
+          "label": "双臂双手"
+        },
+        {
+          "positionMs": 331640,
+          "silenceMs": 0,
+          "label": "胸腔背部"
+        },
+        {
+          "positionMs": 376850,
+          "silenceMs": 0,
+          "label": "腹部骨盆"
+        },
+        {
+          "positionMs": 435660,
+          "silenceMs": 0,
+          "label": "双腿双脚"
+        },
+        {
+          "positionMs": 509170,
+          "silenceMs": 0,
+          "label": "全身沉浸"
+        },
+        {
+          "positionMs": 568880,
+          "silenceMs": 0,
+          "label": "聆听入睡"
+        }
+      ]
+    }
+  ],
+  "noise": [
+    {
+      "id": "none",
+      "name": "无",
+      "file": null,
+      "isBuiltin": true,
+      "defaultVolume": 0.0
+    },
+    {
+      "id": "brown",
+      "name": "棕噪音",
+      "file": "noise/brown.ogg",
+      "isBuiltin": true,
+      "defaultVolume": 0.25
+    },
+    {
+      "id": "pink",
+      "name": "粉噪音",
+      "file": "noise/pink.ogg",
+      "isBuiltin": true,
+      "defaultVolume": 0.25
+    },
+    {
+      "id": "white",
+      "name": "白噪音",
+      "file": "noise/white.ogg",
+      "isBuiltin": true,
+      "defaultVolume": 0.18
+    },
+    {
+      "id": "fan",
+      "name": "风扇声",
+      "file": "noise/fan.ogg",
+      "isBuiltin": true,
+      "defaultVolume": 0.25
+    }
+  ],
+  "defaults": {
+    "intervalMin": 3,
+    "rounds": 2,
+    "totalCapMin": 40,
+    "noiseVolume": 0.25,
+    "fadeSec": 30,
+    "packId": "builtin_female",
+    "noiseId": "brown"
+  }
+}
