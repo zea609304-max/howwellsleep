@@ -11,7 +11,7 @@
 
 [![latest release](https://img.shields.io/github/v/release/zea609304-max/howwellsleep?label=最新版本)](https://github.com/zea609304-max/howwellsleep/releases/latest)
 
-- 文件：`howwellsleep-v1.5-release.apk`（安装后应用名「好眠」），约 8.8 MB，Android 12（API 31）及以上
+- 文件：`howwellsleep-v1.6-release.apk`（安装后应用名「好眠」），约 9 MB，Android 12（API 31）及以上
 - 正式签名（release keystore），可从旧版覆盖升级；若从 v1.1 的 debug 包升级提示签名不一致，先卸载旧版再装
 - 首次启动会给一次通知权限，用于息屏后继续播放；不给也能用，只是没有常驻播放控制
 - 不申请网络权限，装好即可脱离网络使用
@@ -89,6 +89,7 @@
 
 ## 更新日志
 
+- **v1.6**：更换全新应用图标——黑白液态玻璃月牙与圆环，并适配方形、圆形、自适应图标及 Android 13+ 主题图标
 - **v1.5**：模板改为「标准 / 长版 / 超长版」，去掉 10 分钟的极简版；超长版约 30 分钟，以加长逐段停顿为主（语速保持 0.95x）；旧版「极简」配置自动迁回标准
 - **v1.4**：修复长版模式下整段音频重复播放的问题——默认只播 1 遍，时长改由语速与逐句停顿控制
 - **v1.3**：重写首页、播放页与声音设置，新增流程参数页，练习前提醒改为可随时查看
