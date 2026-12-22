@@ -79,10 +79,11 @@ fun PacksScreen(
             .fillMaxSize()
             .padding(horizontal = 24.dp, vertical = 20.dp)
     ) {
-        ScreenHeader("声音包", onBack)
+        ScreenHeader("自定义引导音频", onBack)
         Text(
-            "一套声音包 = 一整段引导音频 + 它自己的书签",
+            "导入自己的整段引导音频，导入后自动识别时长；书签可选，用来在段落之间留一点停顿",
             fontSize = 12.sp,
+            lineHeight = 18.sp,
             color = MaterialTheme.colorScheme.outline
         )
         Spacer(Modifier.height(10.dp))
@@ -204,7 +205,7 @@ private fun BookmarkDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "播到书签位置会插入静默（只用底噪），单位秒。0 表示只做标记不停顿。",
+                    "书签位置会停顿（只用底噪）：模板的逐句停顿 + 这里的额外静默。额外静默 0 秒时仍按模板停顿；整段音频不会重播。",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.outline
                 )

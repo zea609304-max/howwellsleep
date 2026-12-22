@@ -176,17 +176,59 @@ object Store {
 
     // ---------- 流程参数 ----------
 
+    /** 配置模型版本：2 = 时长由语速 + 每段停顿决定，默认单遍播放 */
+    private const val CONFIG_MODEL = 2
+
+    /**
+     * 从旧版（v1.2/v1.3）升级：旧模板曾用「循环轮数 2~3 轮」来凑时长，
+     * 导致整段音频重复播放。这里一次性把这些存储值纠正为单遍 + 语速/停顿模型。
+     */
+    private fun migrateConfigIfNeeded() {
+        if (sp.getInt("cfg_model_v", 1) >= CONFIG_MODEL) return
+        val tpl = sp.getString("cfg_template", "标准") ?: "标准"
+        val preset = templateConfig(tpl)
+        val speed = if (tpl == "自定义") 1f else preset.voiceSpeed
+        val pause = if (tpl == "自定义") 0 else preset.sentencePauseSec
+        sp.edit()
+            .putInt("cfg_rounds", 1)
+            .putInt("cfg_interval", 0)
+            .putFloat("cfg_speed", speed)
+            .putInt("cfg_pause", pause)
+            .putInt("cfg_model_v", CONFIG_MODEL)
+            .apply()
+    }
+
+    /** v1.5 起去掉「极简」模板：旧的极简配置自动切回「标准」 */
+    private fun migrateRemovedTemplate() {
+        if (sp.getString("cfg_template", "标准") != "极简") return
+        val s = templateConfig("标准")
+        sp.edit()
+            .putString("cfg_template", s.templateName)
+            .putFloat("cfg_speed", s.voiceSpeed)
+            .putInt("cfg_pause", s.sentencePauseSec)
+            .putInt("cfg_rounds", 1)
+            .putInt("cfg_interval", 0)
+            .putInt("cfg_cap", s.totalCapMin)
+            .putInt("cfg_fade", s.fadeSec)
+            .apply()
+    }
+
     fun loadConfig(): SessionConfig {
+        migrateConfigIfNeeded()
+        migrateRemovedTemplate()
         val defPack = defaultPack()
         return SessionConfig(
             packId = sp.getString("cfg_pack", defPack.id) ?: defPack.id,
             noiseId = sp.getString("cfg_noise", "brown") ?: "brown",
-            intervalMin = sp.getInt("cfg_interval", 3),
-            rounds = sp.getInt("cfg_rounds", 2),
+            intervalMin = sp.getInt("cfg_interval", 0),
+            rounds = sp.getInt("cfg_rounds", 1),
             totalCapMin = sp.getInt("cfg_cap", 40),
             noiseVolume = sp.getFloat("cfg_noise_vol", 0.25f),
             fadeSec = sp.getInt("cfg_fade", 30),
-            templateName = sp.getString("cfg_template", "标准") ?: "标准"
+            templateName = sp.getString("cfg_template", "标准") ?: "标准",
+            voiceVolume = sp.getFloat("cfg_voice_vol", 1f),
+            voiceSpeed = sp.getFloat("cfg_speed", 1f),
+            sentencePauseSec = sp.getInt("cfg_pause", 0)
         )
     }
 
@@ -200,18 +242,47 @@ object Store {
             .putFloat("cfg_noise_vol", c.noiseVolume)
             .putInt("cfg_fade", c.fadeSec)
             .putString("cfg_template", c.templateName)
+            .putFloat("cfg_voice_vol", c.voiceVolume)
+            .putFloat("cfg_speed", c.voiceSpeed)
+            .putInt("cfg_pause", c.sentencePauseSec)
+            .putInt("cfg_model_v", CONFIG_MODEL)
             .apply()
     }
 
-    /** 预设模板 */
+    /**
+     * 预设模板：只调语速和逐句停顿，引导音频始终只播一遍。
+     * - 标准：原速，每段停 4 秒，约 12 分钟
+     * - 长版：0.85x 慢读，每段停 15 秒，约 16 分钟
+     * - 超长版：0.95x 几乎原速，主要靠每段停 2 分钟拉长到约 30 分钟
+     */
+    fun templateConfig(name: String): SessionConfig = when (name) {
+        "长版" -> SessionConfig(
+            "", "", intervalMin = 0, rounds = 1, totalCapMin = 40,
+            noiseVolume = 0.22f, fadeSec = 45, templateName = "长版",
+            voiceSpeed = 0.85f, sentencePauseSec = 15
+        )
+        "超长版" -> SessionConfig(
+            "", "", intervalMin = 0, rounds = 1, totalCapMin = 45,
+            noiseVolume = 0.25f, fadeSec = 30, templateName = "超长版",
+            voiceSpeed = 0.95f, sentencePauseSec = 120
+        )
+        else -> SessionConfig(
+            "", "", intervalMin = 0, rounds = 1, totalCapMin = 40,
+            noiseVolume = 0.25f, fadeSec = 30, templateName = "标准",
+            voiceSpeed = 1f, sentencePauseSec = 4
+        )
+    }
+
+    /** 预设模板：保留用户已选的人声、底噪与音量 */
     fun applyTemplate(name: String): SessionConfig {
-        val c = when (name) {
-            "长版" -> SessionConfig("", "", intervalMin = 8, rounds = 3, totalCapMin = 60, noiseVolume = 0.22f, fadeSec = 45, templateName = "长版")
-            "极简" -> SessionConfig("", "", intervalMin = 0, rounds = 1, totalCapMin = 20, noiseVolume = 0.25f, fadeSec = 20, templateName = "极简")
-            else -> SessionConfig("", "", intervalMin = 3, rounds = 2, totalCapMin = 40, noiseVolume = 0.25f, fadeSec = 30, templateName = "标准")
-        }
+        val c = templateConfig(name)
         val cur = loadConfig()
-        return c.copy(packId = cur.packId, noiseId = cur.noiseId)
+        return c.copy(
+            packId = cur.packId,
+            noiseId = cur.noiseId,
+            voiceVolume = cur.voiceVolume,
+            noiseVolume = cur.noiseVolume
+        )
     }
 
     // ---------- 开始前提醒 ----------

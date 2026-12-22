@@ -3,7 +3,6 @@ package com.zea.howwellsleep.ui
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,13 +25,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zea.howwellsleep.data.NoiseTrack
 import com.zea.howwellsleep.data.SessionConfig
 import com.zea.howwellsleep.data.Store
 
+/** 自定义底噪：只管导入与删除；选哪条底噪在「声音设置」里 */
 @Composable
 fun NoiseScreen(
     config: SessionConfig,
@@ -63,47 +61,51 @@ fun NoiseScreen(
         }
     }
 
+    val custom = Store.noiseList.filter { !it.isBuiltin && it.id != "none" }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 20.dp)
     ) {
-        ScreenHeader("底噪", onBack)
+        ScreenHeader("自定义底噪", onBack)
         Text(
-            "底噪全程独立播放，和人声各自调音量、随意组合",
+            "内置的棕噪音、粉噪音、白噪音、风扇声可直接在「声音设置」里选；这里用来导入自己的雨声、溪流等",
             fontSize = 12.sp,
+            lineHeight = 18.sp,
             color = MaterialTheme.colorScheme.outline
         )
         Spacer(Modifier.height(12.dp))
 
-        Store.noiseList.forEach { n ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onChange(config.copy(noiseId = n.id)) }
-                    .padding(vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RadioButton(
-                    selected = config.noiseId == n.id,
-                    onClick = { onChange(config.copy(noiseId = n.id)) }
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(n.name, fontSize = 16.sp)
-                    if (n.isNone) {
-                        Text("关闭底噪，只留人声", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
+        if (custom.isEmpty()) {
+            Text(
+                "还没有导入自定义底噪",
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.outline,
+                modifier = Modifier.padding(vertical = 12.dp)
+            )
+        } else {
+            custom.forEach { n ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(n.name, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    if (config.noiseId == n.id) {
+                        Text("使用中", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(0.dp))
                     }
-                }
-                if (!n.isBuiltin) {
                     TextButton(onClick = {
                         Store.deleteNoise(n.id)
                         if (config.noiseId == n.id) onChange(config.copy(noiseId = "none"))
                         refresh++
                     }) { Text("删除", fontSize = 12.sp) }
                 }
+                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
         }
 
         Spacer(Modifier.height(20.dp))

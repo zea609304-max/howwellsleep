@@ -268,12 +268,14 @@
     }
   ],
   "defaults": {
-    "intervalMin": 3,
-    "rounds": 2,
+    "intervalMin": 0,
+    "rounds": 1,
     "totalCapMin": 40,
     "noiseVolume": 0.25,
     "fadeSec": 30,
     "packId": "builtin_female",
-    "noiseId": "brown"
+    "noiseId": "brown",
+    "voiceSpeed": 1.0,
+    "sentencePauseSec": 4
   }
 }

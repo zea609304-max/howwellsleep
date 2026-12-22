@@ -87,13 +87,17 @@ class PlaybackService : Service() {
             Phase.BOOKMARK_GAP -> "停顿中 · ${s.bookmarkLabel}"
             Phase.ROUND_GAP -> "间隔 · 纯底噪"
             Phase.FADE -> "渐弱中，即将结束"
+            Phase.ERROR -> "播放中断 · 点此查看"
             else -> "好眠"
         }
-        val text = "底噪：${s.noiseName}" + if (s.phase == Phase.SPEECH && s.durationMs > 0) {
-            "  ${fmt(s.positionMs)} / ${fmt(s.durationMs)}"
-        } else ""
+        val text = when {
+            s.phase == Phase.ERROR -> s.errorMessage.ifEmpty { "有一条音轨没能启动，点开可重试" }
+            s.phase == Phase.SPEECH && s.durationMs > 0 ->
+                "底噪：${s.noiseName}  ${fmt(s.positionMs)} / ${fmt(s.durationMs)}"
+            else -> "底噪：${s.noiseName}"
+        }
 
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
             .setContentText(text)
@@ -101,10 +105,13 @@ class PlaybackService : Service() {
             .setOngoing(true)
             .setSilent(true)
             .setShowWhen(false)
-            .addAction(0, if (s.isPlaying) "暂停" else "继续", action(ACTION_TOGGLE, 1))
-            .addAction(0, "跳过间隔", action(ACTION_SKIP, 2))
-            .addAction(0, "停止", action(ACTION_STOP, 3))
-            .build()
+        if (s.phase != Phase.ERROR) {
+            builder
+                .addAction(0, if (s.isPlaying) "暂停" else "继续", action(ACTION_TOGGLE, 1))
+                .addAction(0, "跳过间隔", action(ACTION_SKIP, 2))
+                .addAction(0, "停止", action(ACTION_STOP, 3))
+        }
+        return builder.build()
     }
 
     private fun updateNotification() {
@@ -112,7 +119,8 @@ class PlaybackService : Service() {
             val nm = getSystemService(NotificationManager::class.java)
             nm.notify(NOTIF_ID, buildNotification())
         }
-        if (Engine.state.value.phase == Phase.IDLE) {
+        val phase = Engine.state.value.phase
+        if (phase == Phase.IDLE || phase == Phase.STOPPED || phase == Phase.ERROR) {
             stopSelf()
         }
     }

@@ -2,6 +2,7 @@ package com.zea.howwellsleep.ui
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -99,7 +100,7 @@ fun TutorialScreen(onBack: () -> Unit, onOpenText: () -> Unit) {
         )
         Step(
             5, "导入 App",
-            "把文件放进手机任意文件夹，App 内「声音 → 导入声音包」选择该文件夹即可。导入后可以自己打书签、设停顿。"
+            "把文件放进手机任意文件夹，App 内「高级设置 → 自定义引导音频 → 导入声音包」选择该文件夹即可。导入后可以自己打书签、设停顿。"
         )
 
         Spacer(Modifier.height(10.dp))
@@ -164,7 +165,7 @@ fun AboutScreen(onBack: () -> Unit) {
     ) {
         ScreenHeader("关于《卧姿助眠内观操》", onBack)
         Text(
-            "好眠 v1.0 · 全离线运行，不联网、不收集任何数据",
+            "好眠 v1.5 · 全离线运行，不联网、不收集任何数据",
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.outline
         )
@@ -174,44 +175,24 @@ fun AboutScreen(onBack: () -> Unit) {
     }
 }
 
+/** 高级设置：首页只留一个「开始睡眠」，其余功能都收在这里 */
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
-    var preflight by remember { mutableStateOf(Store.preflightEnabled()) }
-    var hint by remember { mutableStateOf("") }
-
+fun SettingsScreen(onBack: () -> Unit, onNavigate: (Screen) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 20.dp)
     ) {
-        ScreenHeader("设置", onBack)
+        ScreenHeader("高级设置", onBack)
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("开始前提醒", fontSize = 16.sp)
-                Text(
-                    "每天第一次起播前显示四项要点",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.outline
-                )
-            }
-            Switch(checked = preflight, onCheckedChange = {
-                preflight = it
-                Store.setPreflightEnabled(it)
-            })
-        }
-        if (hint.isNotEmpty()) {
-            Text(hint, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
-        }
-        TextButton(onClick = {
-            Store.clearPreflightDate()
-            hint = "已重置，下次起播会重新显示"
-        }) { Text("立即重新显示一次", fontSize = 13.sp) }
+        MenuRow("流程参数", "轮间间隔、循环轮数、总时长上限、渐弱", Screen.SESSION, onNavigate)
+        MenuRow("自定义引导音频", "导入声音包、调整书签停顿", Screen.PACKS, onNavigate)
+        MenuRow("自定义底噪", "导入与管理自己的背景声", Screen.NOISE, onNavigate)
+        MenuRow("练习前四个提醒", "开始前值得记住的四件事", Screen.TIPS, onNavigate)
+        MenuRow("睡眠日志", "查看、补记与导出 CSV", Screen.LOGS, onNavigate)
+        MenuRow("使用教程", "做一个自己的声音", Screen.TUTORIAL, onNavigate)
+        MenuRow("关于", "《卧姿助眠内观操》原文与依据", Screen.ABOUT, onNavigate)
 
         Spacer(Modifier.height(20.dp))
         HorizontalDivider()
@@ -219,14 +200,33 @@ fun SettingsScreen(onBack: () -> Unit) {
         InfoLine("播放引擎", "双轨：人声 + 底噪，独立音量")
         InfoLine("后台播放", "前台服务保活，息屏继续")
         InfoLine("网络权限", "未申请，App 无法联网")
-        InfoLine("版本", "1.0 (1)")
+        InfoLine("版本", "1.5 (6)")
         Spacer(Modifier.height(20.dp))
         Text(
-            "音频素材由 AI 合成，仅用于个人放松练习；若身体不适请停止使用。",
+            "这是养生辅助练习，不是医疗手段，不能替代药物治疗失眠；严重或长期失眠请就医。音频素材由 AI 合成，仅用于个人放松练习；若身体不适请停止使用。",
             fontSize = 12.sp,
+            lineHeight = 20.sp,
             color = MaterialTheme.colorScheme.outline
         )
     }
+}
+
+@Composable
+private fun MenuRow(title: String, sub: String, target: Screen, onNavigate: (Screen) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onNavigate(target) }
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, fontSize = 16.sp)
+            Text(sub, fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
+        }
+        Text("›", fontSize = 22.sp, color = MaterialTheme.colorScheme.outline)
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
 }
 
 @Composable

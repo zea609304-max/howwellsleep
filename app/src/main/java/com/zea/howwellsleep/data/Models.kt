@@ -41,20 +41,39 @@ data class NoiseTrack(
     val uriString: String get() = source?.removePrefix("uri:") ?: ""
 }
 
-/** 一次播放流程的参数 */
+/**
+ * 一次播放流程的参数。
+ * 时长靠「语速 + 每段停顿」来调节，引导音频默认只完整播一遍（rounds 保持 1）；
+ * rounds 只在整个音频需要重复播放时才由用户手动调大。
+ */
 data class SessionConfig(
     val packId: String,
     val noiseId: String,
-    val intervalMin: Int = 3,
-    val rounds: Int = 2,
+    val intervalMin: Int = 0,
+    val rounds: Int = 1,
     val totalCapMin: Int = 40,
     val noiseVolume: Float = 0.25f,
     val fadeSec: Int = 30,
-    val templateName: String = "标准"
+    val templateName: String = "标准",
+    val voiceVolume: Float = 1f,
+    /** 人声语速倍率：1.0 原速，0.85 更慢更舒缓，1.1 稍快 */
+    val voiceSpeed: Float = 1f,
+    /** 逐句（每个书签/段落）停顿的秒数，与书签自带的额外静默叠加 */
+    val sentencePauseSec: Int = 0
 )
 
+/** 预计总时长（毫秒）：人声按语速折算 + 每个书签停顿 + 多轮间隔 + 淡出 */
+fun SessionConfig.estimatedTotalMs(pack: SoundPack): Long {
+    val speed = voiceSpeed.coerceIn(0.5f, 1.5f)
+    val n = rounds.coerceAtLeast(1)
+    val voiceMs = (pack.durationMs / speed).toLong()
+    val pauseMs = pack.bookmarks.sumOf { it.silenceMs + sentencePauseSec.coerceAtLeast(0) * 1000L }
+    val gap = intervalMin.coerceAtLeast(0) * 60_000L
+    return n * (voiceMs + pauseMs) + (n - 1) * gap + fadeSec * 1000L
+}
+
 /** 播放阶段 */
-enum class Phase { IDLE, SPEECH, BOOKMARK_GAP, ROUND_GAP, FADE, STOPPED }
+enum class Phase { IDLE, SPEECH, BOOKMARK_GAP, ROUND_GAP, FADE, STOPPED, ERROR }
 
 /** 播放器对外暴露的状态快照 */
 data class PlayState(
@@ -68,7 +87,15 @@ data class PlayState(
     val noiseName: String = "无",
     val bookmarkLabel: String = "",
     val isPlaying: Boolean = false,
-    val sessionElapsedMs: Long = 0L
+    val sessionElapsedMs: Long = 0L,
+    /** 人声轨此刻是否在出声 */
+    val voiceActive: Boolean = false,
+    /** 底噪轨此刻是否在出声 */
+    val noiseActive: Boolean = false,
+    /** 出错的是哪条轨："voice" / "noise" / "nextRound"；空表示无错误 */
+    val errorTrack: String = "",
+    /** 给人看的错误说明，空表示无错误 */
+    val errorMessage: String = ""
 )
 
 /** 睡眠日志 */
