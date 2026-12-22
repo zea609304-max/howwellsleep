@@ -130,7 +130,7 @@ app/src/main/
 │   ├── data/                  # 数据模型与 SharedPreferences 持久化
 │   ├── player/                # Engine 双轨状态机、PlaybackService 前台服务
 │   └── ui/                    # Compose 页面：首页、播放页、声音设置、流程参数、高级设置、日志、教程与原文、自定义声音包与底噪
-└── res/mipmap-*/              # 自适应图标（渐变底 + 月环标记两层）
+└── res/mipmap-*/              # 自适应图标（深色渐变底 + 黑白液态玻璃月环）
 ```
 
 ## 音频规格
